@@ -2,3 +2,10 @@
 __pycache__/
 .DS_Store
 AzureFunctionsInvocationTraceForTwoWeeksJan2021.txt
+
+# Generated datasets
+data/function_workloads/*.csv
+data/random_workloads/*.csv
+
+# Generated logs
+logs.log

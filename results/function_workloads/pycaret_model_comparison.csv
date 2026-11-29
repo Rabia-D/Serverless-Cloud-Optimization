@@ -1,0 +1,7 @@
+,Model,MAE,MSE,RMSE,R2,RMSLE,MAPE,TT (Sec)
+rf,Random Forest Regressor,1.2737,571.1564,23.3425,0.209,0.3531,0.4458,0.9233
+et,Extra Trees Regressor,1.277,580.8132,23.3129,0.2271,0.3611,0.4229,0.61
+gbr,Gradient Boosting Regressor,1.3622,576.1898,23.5815,0.2033,0.3957,0.6468,1.04
+dt,Decision Tree Regressor,1.4974,959.8135,30.8775,-0.4489,0.3705,0.5351,0.4033
+lr,Linear Regression,1.7043,1267.016,33.3528,-0.4676,0.4173,1.6634,0.71
+ridge,Ridge Regression,1.7058,1264.2857,33.4449,-0.4834,0.4167,1.653,0.35
