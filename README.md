@@ -4,89 +4,144 @@
 
 **Research Supervisor:** Professor Mustafa Daraghmeh
 
+**Project Board:** [CP493 Serverless Cloud Optimization](https://github.com/users/Rabia-D/projects/1)
+
 ## Research Overview
 
-This research project, conducted under the Faculty of Science at Wilfrid Laurier University, investigates intelligent resource management for serverless cloud computing environments using the Microsoft Azure Functions 2021 dataset.
+This research investigates intelligent resource management for serverless cloud computing environments using the Microsoft Azure Functions 2021 dataset.
 
-The research explores how machine learning, large language models, and reinforcement learning can improve resource allocation decisions while balancing cold-start frequency, memory utilization, and system performance.
+The research explores how machine learning, deep learning, large language models, and reinforcement learning can improve resource allocation decisions while balancing cold-start frequency, resource utilization, and system performance.
 
 ## Research Questions
 
-1. How does LLM-assisted reasoning improve resource-management decisions compared to traditional ML prediction-based approaches?
-2. How does reinforcement learning compare with ML-only and ML + LLM approaches for adaptive serverless resource management?
-3. What trade-offs exist between cold-start frequency, memory utilization, decision overhead, and overall system performance?
+1. How effectively can ML/DL predict function-level workloads to support keep-warm and unload decisions?
+2. Can LLM-assisted reasoning improve ML-based resource allocation decisions?
+3. How do ML/DL, ML/DL + LLM, and RL compare in cold-start rates, resource utilization, and decision overhead?
 
 ## Research Objective
 
-Compare three approaches for deciding whether to keep serverless application environments warm or offload them:
+Compare three approaches for serverless resource management:
 
-1. **Machine Learning (ML / NN / DL):** Predict future invocation activity and apply a resource-management policy.
-2. **ML + LLM-Assisted Reasoning:** Use ML predictions with an LLM reasoning layer to refine resource allocation decisions.
-3. **Reinforcement Learning (RL):** Learn adaptive keep-warm/offload decisions through simulated feedback.
+1. **ML/DL:** Predict future invocation activity and apply a resource allocation policy.
+2. **ML/DL + LLM:** Use workload predictions and LLM-assisted reasoning to refine resource allocation decisions.
+3. **Reinforcement Learning:** Learn adaptive keep-warm and unload decisions through simulated feedback.
 
 ## Dataset
 
 **Primary Dataset:** Microsoft Azure Functions Invocation Trace 2021.
 
-Initial exploratory sample:
-- 10 high-activity applications
+### Initial Application-Level Experiments
+
+- 10 highest-activity applications
 - 1,661,525 invocations
-- 5-minute invocation windows
-- 40,320 application-window records
-- 27,832 zero-invocation windows
+- 40,320 five-minute workload records
 
-The sample is exploratory and not representative of all Azure workloads. The Azure Functions 2019 dataset may also be investigated for additional features and generalization testing.
+### Random Application Sampling
 
-## Proposed Research Framework
+- 10 randomly selected applications from 119 applications
+- 489,325 invocations
+- 40,320 five-minute workload records
 
-1. **Data Preprocessing:** Process Azure invocation traces using Python, pandas, and Dask.
-2. **Workload Prediction:** Use ML, neural networks, or deep learning to predict future invocation activity.
-3. **LLM-Assisted Reasoning:** Investigate whether LLMs can refine resource-management decisions based on ML predictions.
-4. **Reinforcement Learning:** Explore adaptive resource allocation through feedback-driven learning.
-5. **Resource Optimization:** Use Google OR-Tools to enforce memory constraints and optimize warm/offload allocations.
-6. **Evaluation:** Compare approaches using a shared trace-replay simulation environment.
+### Function-Level Analysis
 
-## Proposed Evaluation Metrics
+- 1,980,951 total invocations
+- 119 applications
+- 424 functions
+- 14 days of workload activity
+- 1,709,568 five-minute workload records
+- 93.92% idle intervals
 
-- Invocation prediction accuracy
-- Simulated cold-start frequency
-- Memory utilization
-- Decision-making overhead
-- Overall simulated system performance
+Function-level aggregation was performed using Databricks.
 
-## Tools and Technologies
+## Research Methodology
 
-- **Python, pandas, Dask:** Dataset preprocessing and feature engineering
-- **Matplotlib:** Workload visualization
-- **PyCaret / scikit-learn / XGBoost:** ML baselines
-- **PyTorch:** Neural networks and deep learning
-- **Google OR-Tools:** Constrained resource allocation
-- **Stable-Baselines3:** Proposed reinforcement learning experiments
-- **Git / GitHub:** Version control and research documentation
+1. Dataset preprocessing and function-level aggregation.
+2. Workload characterization and visualization.
+3. Sliding-window preprocessing and tsfresh feature extraction.
+4. ML/DL workload prediction.
+5. Prediction-based, LLM-assisted, and RL-based resource allocation.
+6. Trace-driven simulation and comparative evaluation.
 
 ## Current Progress
 
-- Downloaded and processed the Azure Functions 2021 invocation trace.
-- Created and validated an exploratory sample of 10 applications.
-- Aggregated invocations into five-minute windows, including zero-invocation intervals.
-- Verified that processed invocation totals match the original dataset.
-- Independently validated invocation aggregation using Dask.
-- Visualized workload patterns, including sudden invocation spikes.
-- Implemented a preliminary Google OR-Tools resource-allocation demonstration.
-- Developed an initial ML / ML + LLM / RL research framework.
+- Completed literature review and research gap identification.
+- Completed initial application-level workload analysis.
+- Implemented Gradient Boosting forecasting and preliminary resource allocation simulation.
+- Conducted sensitivity analysis across resource capacities and idle timeouts.
+- Expanded workload analysis through random application sampling.
+- Completed function-level aggregation using Databricks.
+- Generated 141,616 supervised learning samples.
+- Extracted additional time-series features using tsfresh.
+- Benchmarked six regression models using PyCaret.
+- Evaluated prediction performance across different workload patterns.
+- Compared four resource allocation policies across four warm-function capacities.
+
+## Preliminary Results
+
+### Function-Level ML Benchmarking
+
+| Metric | Random Forest |
+|---|---:|
+| Cross-validation MAE | 1.2737 |
+| Test MAE | 1.2695 |
+| Test RMSE | 19.9048 |
+| Active workload MAE | 9.1214 |
+
+Random Forest achieved the lowest cross-validation MAE among the six regression models. Although the last-value baseline performed better overall on the test set, Random Forest achieved a lower MAE during active periods.
+
+### Resource Allocation
+
+Simulated cold-start rates at a capacity of 40 warm functions:
+
+| Policy | Cold-Start Rate |
+|---|---:|
+| Random Forest | 19.31% |
+| Recent Activity | 26.91% |
+| Last-Value | 29.45% |
+
+These preliminary experiments use sampled evaluation windows rather than continuous lifecycle simulation. Cold starts are simulated rather than directly measured on Azure.
+
+## Evaluation Metrics
+
+- MAE and RMSE for forecasting models
+- Simulated cold-start frequency
+- Warm-resource utilization
+- Idle warm-resource rate
+- Estimated latency penalties
+- Decision-making overhead
+
+## Tools and Technologies
+
+- Python, pandas, NumPy, and Dask
+- Databricks
+- scikit-learn and PyCaret
+- tsfresh
+- Matplotlib
+- PyTorch (planned deep learning implementation)
+- Git and GitHub
+
+## Repository Structure
+
+- `data/` - Dataset-related files
+- `docs/` - Research documentation
+- `figures/` - Workload and experimental visualizations
+- `models/` - Model-related files
+- `notebooks/` - Databricks aggregation notebook
+- `results/` - Experimental results
+- `scripts/` - Preprocessing, forecasting, simulation, and evaluation scripts
 
 ## Next Steps
 
-1. Expand dataset sampling to include diverse workload patterns.
-2. Extract features for invocation prediction and adaptive decision-making.
-3. Develop a trace-replay simulator with memory and cold-start assumptions.
-4. Implement and evaluate an ML prediction baseline.
-5. Integrate LLM-assisted resource-management decisions.
-6. Develop an RL agent and define its state, actions, and reward function.
-7. Compare the three approaches under consistent resource constraints.
+- [ ] Implement LSTM workload forecasting.
+- [ ] Develop a continuous function-level trace-replay simulator.
+- [ ] Implement LLM-assisted resource allocation.
+- [ ] Develop a simplified reinforcement learning policy.
+- [ ] Compare all three approaches under consistent experimental conditions.
+- [ ] Finalize reproducibility documentation.
+- [ ] Complete the final research manuscript and presentation.
 
 ## Research Status
 
-**Ongoing Undergraduate Directed Research — Wilfrid Laurier University, Faculty of Science**
+**Ongoing Undergraduate Directed Research — Wilfrid Laurier University**
 
-Dataset preprocessing, exploratory analysis, and initial resource-optimization demonstrations have been completed. ML, LLM-assisted reasoning, and RL experiments are currently in the proposed methodology stage.
+Application-level and function-level workload analysis, ML benchmarking, and preliminary resource allocation experiments have been completed. Deep learning, LLM-assisted reasoning, reinforcement learning, and final comparative evaluation remain planned or in development.
