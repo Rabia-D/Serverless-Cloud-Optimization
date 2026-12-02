@@ -1,0 +1,2 @@
+device,seed,epochs,batch_size,hidden_size,learning_rate,training_seconds,inference_seconds
+mps,42,5,256,32,0.001,7.031187208980555,0.1440564579970669
