@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "episodes": 50,
+  "learning_rate": 0.1,
+  "discount_factor": 0.95,
+  "cold_weights": [
+    2,
+    5,
+    10
+  ],
+  "idle_weight": 1,
+  "actions": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80
+  ],
+  "demand_thresholds": [
+    20.041666666666668,
+    23.09166666666667,
+    25.324999999999996,
+    29.458333333333332
+  ],
+  "occupancy_thresholds": [
+    20,
+    40,
+    60
+  ],
+  "test_start": 3228,
+  "history": 24,
+  "idle_timeout": 3
+}
