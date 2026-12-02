@@ -1,0 +1,9 @@
+test,status
+Empty workload,PASS
+Warm resource retention,PASS
+Idle timeout expiration,PASS
+Capacity enforcement,PASS
+Correct proactive allocation,PASS
+Incorrect prediction handling,PASS
+Cold-start penalty calculation,PASS
+Function-window counting,PASS
