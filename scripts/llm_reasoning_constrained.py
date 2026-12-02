@@ -7,11 +7,16 @@ from google.genai import types
 
 MODEL = "gemini-3.5-flash-lite"
 
-client = genai.Client(
-    api_key=os.environ["GEMINI_API_KEY"]
-)
+client = None
 
 def get_llm_decision(state):
+    global client
+
+    if client is None:
+        client = genai.Client(
+            api_key=os.environ["GEMINI_API_KEY"]
+        )
+
 
     prompt = f"""
 You are a serverless cloud resource allocation agent.
