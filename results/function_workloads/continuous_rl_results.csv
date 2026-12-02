@@ -1,0 +1,2 @@
+policy,capacity,evaluation_windows,active_function_windows,simulated_cold_starts,cold_start_rate,avg_warm_functions,warm_capacity_utilization,idle_warm_rate,estimated_penalty_ms,training_seconds,decision_overhead_ms
+Q-learning,80,804,24199,1441,0.059547915203107565,56.26865671641791,0.7033582089552238,0.4969496021220159,720500,1.669899542001076,0.0045620250983038615
