@@ -6,3 +6,4 @@ pycaret==3.3.2
 tsfresh==0.20.2
 matplotlib==3.7.5
 google-genai==3.6.1
+setuptools==80.9.0

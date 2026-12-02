@@ -164,3 +164,6 @@ Dask and Google OR-Tools were used during exploratory research.
 - `results/` — Experimental outputs and validation results
 - `scripts/` — Preprocessing, forecasting, simulation, and evaluation
 - `requirements.txt` — Primary Python dependencies
+## Reproduction Instructions
+
+See [Reproducibility Guide](docs/reproducibility.md) for setup and execution commands.
