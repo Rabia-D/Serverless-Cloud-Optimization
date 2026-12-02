@@ -9,3 +9,4 @@ data/random_workloads/*.csv
 
 # Generated logs
 logs.log
+/results/function_workloads/continuous_forecasts.csv
