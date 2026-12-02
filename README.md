@@ -8,9 +8,9 @@
 
 ## Research Overview
 
-This research investigates intelligent resource management for serverless cloud computing environments using the Microsoft Azure Functions 2021 dataset.
+This research investigates intelligent resource management for serverless cloud computing using the Microsoft Azure Functions 2021 invocation trace.
 
-The research explores how machine learning, deep learning, large language models, and reinforcement learning can improve resource allocation decisions while balancing cold-start frequency, resource utilization, and system performance.
+The study compares machine learning, deep learning, LLM-assisted reasoning, and reinforcement learning to evaluate trade-offs between simulated cold-start frequency, resource utilization, and decision-making overhead.
 
 ## Research Questions
 
@@ -18,130 +18,149 @@ The research explores how machine learning, deep learning, large language models
 2. Can LLM-assisted reasoning improve ML-based resource allocation decisions?
 3. How do ML/DL, ML/DL + LLM, and RL compare in cold-start rates, resource utilization, and decision overhead?
 
-## Research Objective
-
-Compare three approaches for serverless resource management:
-
-1. **ML/DL:** Predict future invocation activity and apply a resource allocation policy.
-2. **ML/DL + LLM:** Use workload predictions and LLM-assisted reasoning to refine resource allocation decisions.
-3. **Reinforcement Learning:** Learn adaptive keep-warm and unload decisions through simulated feedback.
-
 ## Dataset
 
 **Primary Dataset:** Microsoft Azure Functions Invocation Trace 2021.
 
-### Initial Application-Level Experiments
-
-- 10 highest-activity applications
-- 1,661,525 invocations
-- 40,320 five-minute workload records
-
-### Random Application Sampling
-
-- 10 randomly selected applications from 119 applications
-- 489,325 invocations
-- 40,320 five-minute workload records
-
-### Function-Level Analysis
-
-- 1,980,951 total invocations
-- 119 applications
-- 424 functions
-- 14 days of workload activity
-- 1,709,568 five-minute workload records
-- 93.92% idle intervals
+| Dataset characteristic | Value |
+|---|---:|
+| Total invocations | 1,980,951 |
+| Applications | 119 |
+| Functions | 424 |
+| Observation period | 14 days |
+| Aggregation interval | 5 minutes |
+| Function-window records | 1,709,568 |
+| Idle intervals | 93.92% |
+| Training windows | 3,228 |
+| Continuous evaluation windows | 804 |
+| Active evaluation function-windows | 24,199 |
 
 Function-level aggregation was performed using Databricks.
 
+### Exploratory Experiments
+
+- Top 10 highest-activity applications: 1,661,525 invocations.
+- Random sample of 10 applications: 489,325 invocations.
+- Dask aggregation validation.
+- Preliminary OR-Tools resource allocation demonstration.
+- Gradient Boosting forecasting and application-level simulation.
+- Resource capacity and idle-timeout sensitivity analysis.
+
 ## Research Methodology
 
-1. Dataset preprocessing and function-level aggregation.
-2. Workload characterization and visualization.
-3. Sliding-window preprocessing and tsfresh feature extraction.
-4. ML/DL workload prediction.
-5. Prediction-based, LLM-assisted, and RL-based resource allocation.
-6. Trace-driven simulation and comparative evaluation.
+### Approach A: Machine Learning and Deep Learning
 
-## Current Progress
+- Historical sliding-window features and tsfresh feature extraction.
+- Benchmarking six regression models using PyCaret.
+- Random Forest and LSTM workload forecasting.
+- Prediction-based, capacity-constrained resource allocation.
 
-- Completed literature review and research gap identification.
-- Completed initial application-level workload analysis.
-- Implemented Gradient Boosting forecasting and preliminary resource allocation simulation.
-- Conducted sensitivity analysis across resource capacities and idle timeouts.
-- Expanded workload analysis through random application sampling.
-- Completed function-level aggregation using Databricks.
-- Generated 141,616 supervised learning samples.
-- Extracted additional time-series features using tsfresh.
-- Benchmarked six regression models using PyCaret.
-- Evaluated prediction performance across different workload patterns.
-- Compared four resource allocation policies across four warm-function capacities.
+### Approach B: LLM-Assisted Reasoning
 
-## Preliminary Results
+- LSTM predictions provide estimated future invocation demand.
+- Gemini interprets predicted demand and recent system performance.
+- Structured responses determine adaptive warm-resource budgets.
+- Decisions are made every 72 windows (six simulated hours).
+- Unconstrained and explicit 5% cold-start target experiments are compared.
 
-### Function-Level ML Benchmarking
+The LLM acts as a reasoning layer rather than a workload forecasting model.
 
-| Metric | Random Forest |
-|---|---:|
-| Cross-validation MAE | 1.2737 |
-| Test MAE | 1.2695 |
-| Test RMSE | 19.9048 |
-| Active workload MAE | 9.1214 |
+### Approach C: Reinforcement Learning
 
-Random Forest achieved the lowest cross-validation MAE among the six regression models. Although the last-value baseline performed better overall on the test set, Random Forest achieved a lower MAE during active periods.
+- Tabular Q-learning with historical workload observations.
+- Adaptive warm-resource budgets.
+- Reward functions penalizing cold starts and idle warm resources.
+- Two Q-learning implementations.
+- Reward-weight sensitivity analysis using weights of 2, 5, and 10.
+- Chronological training followed by frozen-policy evaluation.
 
-### Resource Allocation
+## Experimental Results
 
-Simulated cold-start rates at a capacity of 40 warm functions:
+### Continuous Workload Forecasting
 
-| Policy | Cold-Start Rate |
-|---|---:|
-| Random Forest | 19.31% |
-| Recent Activity | 26.91% |
-| Last-Value | 29.45% |
+| Model | MAE | RMSE |
+|---|---:|---:|
+| Random Forest | 0.9027 | 14.0767 |
+| LSTM | 0.6188 | 14.2085 |
 
-These preliminary experiments use sampled evaluation windows rather than continuous lifecycle simulation. Cold starts are simulated rather than directly measured on Azure.
+LSTM achieved lower overall MAE, while Random Forest achieved lower RMSE and better MAE during active workload periods.
+
+### Comparative Resource Allocation
+
+All primary configurations use the same continuous evaluation period and a maximum available capacity of 80 warm functions.
+
+| Policy | Cold-start rate | Average warm functions |
+|---|---:|---:|
+| Reactive | 7.52% | 36.47 |
+| Recent activity | 3.28% | 65.39 |
+| Random Forest | 4.68% | 80.00 |
+| LSTM | 3.03% | 80.00 |
+| LSTM + Gemini | 17.38% | 30.03 |
+| LSTM + Gemini (constrained) | 5.14% | 60.18 |
+| Q-learning V1 | 5.95% | 56.27 |
+| Q-learning V2 (weight = 5) | 8.58% | 50.73 |
+
+### Key Findings
+
+- LSTM achieved the lowest simulated cold-start rate among the primary configurations.
+- Unconstrained LLM reasoning substantially reduced warm-resource occupancy but increased cold-start frequency.
+- Introducing an explicit performance target reduced simulated cold starts by approximately 70.4% compared with unconstrained LLM reasoning.
+- Constrained LLM reasoning achieved a 5.14% cold-start rate, narrowly missing the experimental 5% target.
+- Fixed-budget LSTM achieved better performance than constrained Gemini at approximately matched resource occupancy.
+- Reinforcement learning demonstrated adaptive allocation, although performance varied with state representation and reward configuration.
+
+## Experimental Validation
+
+- 35 experimental configurations consolidated.
+- Common evaluation conditions and numerical metric consistency verified.
+- Eight controlled tests passed for the core ML/DL simulator.
+- Previous baseline cold-start counts reproduced.
+- Seven final comparative figures generated in PNG and PDF formats.
 
 ## Evaluation Metrics
 
-- MAE and RMSE for forecasting models
+- Mean Absolute Error (MAE)
+- Root Mean Squared Error (RMSE)
 - Simulated cold-start frequency
-- Warm-resource utilization
+- Average warm-function occupancy
 - Idle warm-resource rate
-- Estimated latency penalties
-- Decision-making overhead
+- Estimated cold-start latency penalties
+- Forecasting and decision-making overhead
+
+## Research Limitations
+
+- Cold starts are simulated rather than directly observed in Azure.
+- Warm-function occupancy is a proxy for memory consumption.
+- The simulator assumes equal-sized resource slots and instantaneous proactive warming.
+- Cold-start latency penalties use an assumed value of 500 milliseconds.
+- Evaluation uses one 14-day invocation trace.
+- LLM results represent individual experimental runs.
+- RL evaluation uses a fixed random seed.
+- The separate LLM and RL simulators have not undergone the same eight controlled tests as the ML/DL simulator.
 
 ## Tools and Technologies
 
-- Python, pandas, NumPy, and Dask
+- Python 3.11.9
+- pandas and NumPy
 - Databricks
 - scikit-learn and PyCaret
 - tsfresh
+- PyTorch
+- Google Gemini API
+- NumPy-based tabular Q-learning
 - Matplotlib
-- PyTorch (planned deep learning implementation)
 - Git and GitHub
+
+Dask and Google OR-Tools were used during exploratory research.
 
 ## Repository Structure
 
-- `data/` - Dataset-related files
-- `docs/` - Research documentation
-- `figures/` - Workload and experimental visualizations
-- `models/` - Model-related files
-- `notebooks/` - Databricks aggregation notebook
-- `results/` - Experimental results
-- `scripts/` - Preprocessing, forecasting, simulation, and evaluation scripts
-
-## Next Steps
-
-- [ ] Implement LSTM workload forecasting.
-- [ ] Develop a continuous function-level trace-replay simulator.
-- [ ] Implement LLM-assisted resource allocation.
-- [ ] Develop a simplified reinforcement learning policy.
-- [ ] Compare all three approaches under consistent experimental conditions.
-- [ ] Finalize reproducibility documentation.
-- [ ] Complete the final research manuscript and presentation.
-
-## Research Status
-
-**Ongoing Undergraduate Directed Research — Wilfrid Laurier University**
-
-Application-level and function-level workload analysis, ML benchmarking, and preliminary resource allocation experiments have been completed. Deep learning, LLM-assisted reasoning, reinforcement learning, and final comparative evaluation remain planned or in development.
+- `data/` — Dataset-related files
+- `docs/` — Research documentation
+- `figures/` — Exploratory and experimental visualizations
+- `figures/final/` — Final comparative research figures
+- `models/` — Model-related files
+- `notebooks/` — Databricks preprocessing notebook
+- `results/` — Experimental outputs and validation results
+- `scripts/` — Preprocessing, forecasting, simulation, and evaluation
+- `requirements.txt` — Primary Python dependencies
