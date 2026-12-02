@@ -1,0 +1,2 @@
+policy,capacity,evaluation_windows,active_function_windows,simulated_cold_starts,cold_start_rate,avg_warm_functions,warm_capacity_utilization,idle_warm_rate,estimated_penalty_ms,llm_decisions,new_api_calls,fallbacks,llm_total_seconds,llm_amortized_ms_per_window,forecast_overhead_ms,allocation_overhead_ms,combined_measured_overhead_ms
+LSTM + Gemini,80,804,24199,4205,0.1737675110541758,30.029850746268657,0.3753731343283582,0.17188535453943007,2102500,12,12,1,9.938243500946555,12.36099937928676,2.87538655911658,0.07558429427068468,15.311970232674025
