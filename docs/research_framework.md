@@ -98,4 +98,4 @@ Additional experiments examine resource capacity, matched-budget allocation, LLM
 - Forecast alignment with actual workload records.
 - Capacity and numerical metric consistency checks.
 - Reproduction of previous baseline cold-start counts.
-- Eight controlled
+- Eight controlled core simulator tests passed.

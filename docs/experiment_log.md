@@ -205,3 +205,25 @@ and capacity and idle-timeout sensitivity experiments
 are documented in the weekly research and progress
 reports. These experiments informed the final
 function-level methodology.
+
+
+## December 5: Additional Verification
+
+- Verified historical features across 141,616 samples.
+- Confirmed chronological holdout separation.
+- Corrected cross-validation to eliminate shared boundary timestamps.
+- All three corrected folds had zero timestamp overlap.
+- Random Forest remained the lowest-MAE model.
+- Corrected Random Forest CV MAE: 1.2684.
+- Corrected Extra Trees CV MAE: 1.2718.
+- Extra Trees achieved lower CV RMSE.
+- Verified metrics across 340,896 continuous predictions.
+- All eight core simulator tests passed.
+- Verified summary metrics for 14 LLM, RL and fixed historical configurations.
+
+Verification script: scripts/verify_timestamp_cv.py
+
+Corrected outputs: results/verification/timestamp_cv/
+
+Original experimental results were preserved.
+Complete fresh-environment and real-world validation remain unverified.

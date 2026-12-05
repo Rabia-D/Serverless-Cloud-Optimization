@@ -104,3 +104,17 @@ python scripts/plot_final_results.py
 - Fresh-environment installation and complete end-to-end reproduction remain unverified.
 - Cached LLM decisions require matching simulation states.
 - Rerunning experiments may overwrite existing outputs. Use a separate working copy to preserve original results.
+
+
+## Timestamp-Based Cross-Validation
+
+After generating historical features, run:
+
+    python scripts/verify_timestamp_cv.py
+
+The corrected benchmark uses three strictly separated timestamp-based folds.
+
+Outputs: results/verification/timestamp_cv/
+
+Random Forest remains the selected model under MAE.
+Original benchmark results are preserved for transparency.
