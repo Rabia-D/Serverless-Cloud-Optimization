@@ -14,13 +14,13 @@ The study compares machine learning, deep learning, LLM-assisted reasoning, and 
 
 ## Research Questions
 
-1. How effectively can ML/DL predict function-level workloads to support keep-warm and unload decisions?
-2. Can LLM-assisted reasoning improve ML-based resource allocation decisions?
-3. How do ML/DL, ML/DL + LLM, and RL compare in cold-start rates, resource utilization, and decision overhead?
+1. How do predictive and adaptive allocation approaches compare for serverless resource management?
+2. What are the trade-offs between simulated cold-start prevention, warm-resource occupancy, and computational overhead?
+3. Does increased model complexity provide measurable benefits over simpler allocation policies?
 
 ## Dataset
 
-**Primary Dataset:** Microsoft Azure Functions Invocation Trace 2021.
+**Primary Dataset:** [Microsoft Azure Functions Invocation Trace 2021](https://github.com/Azure/AzurePublicDataset/blob/master/AzureFunctionsInvocationTrace2021.md).
 
 | Dataset characteristic | Value |
 |---|---:|
@@ -87,7 +87,7 @@ LSTM achieved lower overall MAE, while Random Forest achieved lower RMSE and bet
 
 ### Comparative Resource Allocation
 
-All primary configurations use the same continuous evaluation period and a maximum available capacity of 80 warm functions.
+All primary configurations use the same 804 five-minute evaluation windows (67 hours), containing 24,199 active function-windows, and a maximum available capacity of 80 warm-function slots. Actual average occupancy varies by policy. Cold-start rates are measured per active function-window, not per invocation.
 
 | Policy | Cold-start rate | Average warm functions |
 |---|---:|---:|
@@ -102,12 +102,15 @@ All primary configurations use the same continuous evaluation period and a maxim
 
 ### Key Findings
 
-- LSTM achieved the lowest simulated cold-start rate among the primary configurations.
-- Unconstrained LLM reasoning substantially reduced warm-resource occupancy but increased cold-start frequency.
-- Introducing an explicit performance target reduced simulated cold starts by approximately 70.4% compared with unconstrained LLM reasoning.
-- Constrained LLM reasoning achieved a 5.14% cold-start rate, narrowly missing the experimental 5% target.
-- Fixed-budget LSTM achieved better performance than constrained Gemini at approximately matched resource occupancy.
-- Reinforcement learning demonstrated adaptive allocation, although performance varied with state representation and reward configuration.
+- LSTM achieved the lowest simulated cold-start rate across all four evaluated capacities (10, 20, 40 and 80).
+- At a maximum capacity of 80, LSTM produced 59.70% fewer simulated cold starts than reactive allocation, but maintained higher average occupancy.
+- At equal occupancy, LSTM produced 35.30% fewer simulated cold starts and required 79.72% less measured computational overhead than Random Forest.
+- Recent-activity allocation maintained 18.26% fewer warm functions and required approximately 98.7% less measured computational overhead than LSTM, with a cold-start rate only 0.25 percentage points higher (3.28% versus 3.03%).
+- At approximately 30 warm slots, Gemini reduced simulated cold starts by 9.28% compared with fixed-budget LSTM. At approximately 60 slots, fixed-budget LSTM performed better (4.17% versus 5.14%).
+- Target-based Gemini reduced cold starts by 70.42% compared with unconstrained Gemini while approximately doubling average occupancy. It narrowly missed the experimental 5% target.
+- Fixed historical allocation at a budget of 50 produced 6.74% fewer simulated cold starts than Q-learning V2 (weight = 5), with slightly lower average occupancy.
+
+The results suggest that effective allocation depends on both which functions are kept warm and how many warm slots are allocated. Additional AI complexity did not consistently outperform simpler policies under the evaluated conditions.
 
 ## Experimental Validation
 
@@ -115,7 +118,7 @@ All primary configurations use the same continuous evaluation period and a maxim
 - Common evaluation conditions and numerical metric consistency verified.
 - Eight controlled tests passed for the core ML/DL simulator.
 - Previous baseline cold-start counts reproduced.
-- Seven final comparative figures generated in PNG and PDF formats.
+- Ten numbered comparative figure sets generated in PNG and PDF formats; selected figures are included in the manuscript.
 
 ## Evaluation Metrics
 
@@ -130,7 +133,7 @@ All primary configurations use the same continuous evaluation period and a maxim
 ## Research Limitations
 
 - Cold starts are simulated rather than directly observed in Azure.
-- Warm-function occupancy is a proxy for memory consumption.
+- Warm-function occupancy is a proxy for resource consumption, not a measurement of physical memory or infrastructure costs.
 - The simulator assumes equal-sized resource slots and instantaneous proactive warming.
 - Cold-start latency penalties use an assumed value of 500 milliseconds.
 - Evaluation uses one 14-day invocation trace.
@@ -164,6 +167,18 @@ Dask and Google OR-Tools were used during exploratory research.
 - `results/` — Experimental outputs and validation results
 - `scripts/` — Preprocessing, forecasting, simulation, and evaluation
 - `requirements.txt` — Primary Python dependencies
+- `requirements-lock.txt` — Recorded dependency versions
+
 ## Reproduction Instructions
 
-See [Reproducibility Guide](docs/reproducibility.md) for setup and execution commands.
+See the [Reproducibility Guide](docs/reproducibility.md) for environment setup, dataset preparation and execution commands. The full function-level workload CSV is not tracked in Git; use the Azure dataset and Databricks preprocessing workflow to prepare it before running the experiments.
+
+Additional documentation:
+
+- [Experiment log](docs/experiment_log.md)
+- [Verification and methodological justification](docs/verification_and_justification.md)
+- [Research framework](docs/research_framework.md)
+- [Final figures](figures/final/)
+- [Experimental results](results/function_workloads/)
+
+The saved outputs and documented validation checks support the reported results. A complete end-to-end reproduction from a fresh environment has not yet been verified.
